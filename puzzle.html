@@ -1,0 +1,177 @@
+<![CDATA[
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unlock Our Memories</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        body {
+            background: #082b20;
+            color: #fff4d6;
+            font-family: Arial, sans-serif;
+        }
+
+        #puzzle {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 5px;
+            width: min(85vw, 340px);
+            margin: 20px auto;
+            padding: 8px;
+            border: 2px solid #d4af37;
+            border-radius: 14px;
+            background: #163d30;
+        }
+
+        .tile {
+            aspect-ratio: 1;
+            border-radius: 7px;
+            background-image: url('images/puzzle.jpg');
+            background-size: 200% 200%;
+            cursor: pointer;
+        }
+
+        .empty {
+            aspect-ratio: 1;
+            border-radius: 7px;
+            background: rgba(255, 255, 255, 0.08);
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex items-center justify-center p-5">
+
+    <main class="text-center">
+        <div class="text-4xl mb-3">🎄</div>
+
+        <h1 class="text-3xl font-bold text-yellow-300">
+            One Last Surprise
+        </h1>
+
+        <p class="mt-3 text-sm">
+            Complete our picture to unlock your Christmas surprise.
+        </p>
+
+        <div id="puzzle"></div>
+
+        <p id="moves" class="text-yellow-200 font-semibold">
+            Moves: 0
+        </p>
+
+        <p id="message" class="mt-3 text-sm">
+            Tap a picture piece to slide it into the empty space.
+        </p>
+
+        <button onclick="resetPuzzle()"
+            class="mt-5 px-6 py-2 rounded-full border border-yellow-400">
+            Reset Puzzle
+        </button>
+    </main>
+
+    <script>
+        if (sessionStorage.getItem("passwordPassed") !== "true") {
+            window.location.replace("index.html");
+        }
+
+        const START = [3, 1, 0, 2];
+        const SOLVED = [1, 2, 3, 0];
+
+        let tiles = [...START];
+        let moves = 0;
+        let completed = false;
+
+        const puzzle = document.getElementById("puzzle");
+
+        const positions = {
+            1: "0% 0%",
+            2: "100% 0%",
+            3: "0% 100%",
+            4: "100% 100%"
+        };
+
+        function renderPuzzle() {
+            puzzle.innerHTML = "";
+
+            tiles.forEach((tile, index) => {
+                const element = document.createElement("div");
+
+                if (tile === 0) {
+                    element.className = "empty";
+                } else {
+                    element.className = "tile";
+                    element.style.backgroundPosition = positions[tile];
+                    element.onclick = () => moveTile(index);
+                }
+
+                puzzle.appendChild(element);
+            });
+
+            document.getElementById("moves").textContent =
+                "Moves: " + moves;
+        }
+
+        function moveTile(index) {
+            if (completed) return;
+
+            const emptyIndex = tiles.indexOf(0);
+
+            const row1 = Math.floor(index / 2);
+            const col1 = index % 2;
+            const row2 = Math.floor(emptyIndex / 2);
+            const col2 = emptyIndex % 2;
+
+            const distance =
+                Math.abs(row1 - row2) + Math.abs(col1 - col2);
+
+            if (distance !== 1) return;
+
+            [tiles[index], tiles[emptyIndex]] =
+                [tiles[emptyIndex], tiles[index]];
+
+            moves++;
+            renderPuzzle();
+
+            if (tiles.every((tile, i) => tile === SOLVED[i])) {
+                completed = true;
+
+                sessionStorage.setItem("puzzleCompleted", "true");
+
+                puzzle.innerHTML = `
+                    <img src="images/puzzle.jpg"
+                         alt="Completed memory"
+                         style="grid-column: span 2;
+                                width: 100%;
+                                border-radius: 8px;">
+                `;
+
+                document.getElementById("message").textContent =
+                    "❤️ You did it! Opening our memories...";
+
+                setTimeout(() => {
+                    window.location.href = "memories.html";
+                }, 1800);
+            }
+        }
+
+        function resetPuzzle() {
+            if (completed) return;
+
+            tiles = [...START];
+            moves = 0;
+
+            document.getElementById("message").textContent =
+                "Tap a picture piece to slide it into the empty space.";
+
+            renderPuzzle();
+        }
+
+        renderPuzzle();
+    </script>
+
+</body>
+</html>
+]]>

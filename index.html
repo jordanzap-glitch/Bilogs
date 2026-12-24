@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>A Christmas Surprise ❤️</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,500&family=Poppins:wght@400;500;600;700&display=swap"
+          rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="flex flex-col items-center justify-center p-4">
+
+    <main class="glass-card relative z-10 w-full max-w-md
+                 rounded-[2rem] p-6 sm:p-10 text-center fade-in">
+
+        <div class="gold mb-5 tracking-[0.4em]">
+            ✦ ❄ ✧ ❄ ✦
+        </div>
+
+        <div class="float text-6xl mb-5">💌</div>
+
+        <p class="gold text-xs uppercase tracking-[0.3em]">
+            A Christmas Surprise
+        </p>
+
+        <h1 class="serif glow text-5xl font-bold mt-3">
+            Our Christmas Memories
+        </h1>
+
+        <p class="text-sm text-white/80 mt-4 leading-7">
+            A little surprise made with love,
+            just for you.
+        </p>
+
+        <div class="my-6 gold">──── ♥ ────</div>
+
+        <form id="password-form">
+
+            <p class="text-sm mb-4">
+                Enter our special date
+            </p>
+
+            <div id="pin-container"
+                 class="flex justify-center gap-2">
+
+                <input type="password" inputmode="numeric"
+                       maxlength="1" class="pin-input"
+                       aria-label="Digit 1">
+
+                <input type="password" inputmode="numeric"
+                       maxlength="1" class="pin-input"
+                       aria-label="Digit 2">
+
+                <input type="password" inputmode="numeric"
+                       maxlength="1" class="pin-input"
+                       aria-label="Digit 3">
+
+                <input type="password" inputmode="numeric"
+                       maxlength="1" class="pin-input"
+                       aria-label="Digit 4">
+
+                <input type="password" inputmode="numeric"
+                       maxlength="1" class="pin-input"
+                       aria-label="Digit 5">
+
+                <input type="password" inputmode="numeric"
+                       maxlength="1" class="pin-input"
+                       aria-label="Digit 6">
+
+            </div>
+
+            <p id="error-message" role="alert"
+               class="hidden text-red-300 text-sm mt-4">
+                Incorrect password. Try again, love!
+            </p>
+
+            <button type="submit"
+                    class="red-button w-full rounded-2xl py-4
+                           font-semibold text-white mt-6">
+                Unlock My Surprise ❤️
+            </button>
+
+        </form>
+
+        <p class="gold text-xs mt-6">
+            Hint: The day our story began.
+        </p>
+
+        <p class="text-xs text-white/50 mt-2">
+            MMDDYY
+        </p>
+
+    </main>
+
+    <script src="christmas.js"></script>
+
+    <script>
+        const PASSWORD = "021422";
+
+        const inputs = Array.from(
+            document.querySelectorAll(".pin-input")
+        );
+
+        const errorMessage =
+            document.getElementById("error-message");
+
+        const pinContainer =
+            document.getElementById("pin-container");
+
+        // Clear previous progress when starting again.
+        sessionStorage.removeItem("passwordPassed");
+        sessionStorage.removeItem("puzzleCompleted");
+
+        inputs.forEach((input, index) => {
+
+            input.addEventListener("input", () => {
+
+                input.value = input.value
+                    .replace(/\D/g, "")
+                    .slice(-1);
+
+                errorMessage.classList.add("hidden");
+
+                if (input.value && index < 5) {
+                    inputs[index + 1].focus();
+                }
+            });
+
+            input.addEventListener("keydown", event => {
+
+                if (event.key === "Backspace" &&
+                    !input.value && index > 0) {
+
+                    event.preventDefault();
+                    inputs[index - 1].value = "";
+                    inputs[index - 1].focus();
+                }
+
+                if (event.key === "ArrowLeft" && index > 0) {
+                    inputs[index - 1].focus();
+                }
+
+                if (event.key === "ArrowRight" && index < 5) {
+                    inputs[index + 1].focus();
+                }
+            });
+
+            input.addEventListener("paste", event => {
+
+                event.preventDefault();
+
+                const digits = event.clipboardData
+                    .getData("text")
+                    .replace(/\D/g, "")
+                    .slice(0, 6);
+
+                inputs.forEach((box, i) => {
+                    box.value = digits[i] || "";
+                });
+
+                inputs[Math.min(digits.length, 5)].focus();
+                errorMessage.classList.add("hidden");
+            });
+        });
+
+        document.getElementById("password-form")
+            .addEventListener("submit", event => {
+
+                event.preventDefault();
+
+                const entered = inputs
+                    .map(input => input.value)
+                    .join("");
+
+                if (entered === PASSWORD) {
+
+                    sessionStorage.setItem(
+                        "passwordPassed", "true"
+                    );
+
+                    window.location.href = "puzzle.html";
+
+                } else {
+
+                    errorMessage.classList.remove("hidden");
+
+                    pinContainer.classList.remove("shake");
+                    void pinContainer.offsetWidth;
+                    pinContainer.classList.add("shake");
+
+                    inputs.forEach(input => input.value = "");
+                    inputs[0].focus();
+                }
+            });
+    </script>
+
+</body>
+</html>
